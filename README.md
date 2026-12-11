@@ -39,7 +39,7 @@ For the analyzed run below (3912 sites), the cluster starts growing slowly while
 
 ![Occupied area fraction over time](<occuiped area fraction3.png>)
 
-To estimate the fractal dimension $D_f$, I counted the number of occupied sites $M(r)$ within Euclidean radius $r$ of the center and fit the power law:
+To estimate the fractal dimension $D_f$, I counted the number of occupied sites $M(r)$ within radius $r$ of the center and fit the power law:
 
 $$M(r) \propto r^{D_f}$$
 
