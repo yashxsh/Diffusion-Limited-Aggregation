@@ -1,0 +1,32 @@
+import numpy as np
+import matplotlib.pyplot as plt
+
+L = 200
+space = np.zeros((L, L), dtype="int")
+space[L // 2, L // 2] = 1
+
+particles = np.random.randint(0, L, size=(int(0.1 * L * L), 2))
+steps = 5000
+
+def nbd(arr):
+    x, y = arr[0], arr[1]
+    return space[max(x - 1, 0):min(x + 2, L), max(y - 1, 0):min(y + 2, L)].any()
+
+for t in range(2, steps + 2):
+    step = np.random.randint(-1, 2, size=particles.shape)
+    for i in range(len(particles)):
+        x, y = particles[i, 0], particles[i, 1]
+        if space[x, y] > 0:
+            step[i, :] = 0
+        elif nbd(particles[i, :]): 
+            step[i, :] = 0
+            space[x, y] = t
+
+    particles = (particles + step) % L
+
+plt.imshow(space, cmap="inferno", origin="lower")
+plt.colorbar(label="Arrival step")
+plt.axis("off")
+plt.title(f"Multi-particle DLA ({np.count_nonzero(space)} sites)")
+plt.show()
+

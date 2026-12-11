@@ -1,0 +1,55 @@
+import numpy as np
+import matplotlib.pyplot as plt
+L = 200
+space = np.zeros((L,L),dtype = "bool")
+space[L//2,L//2] = True 
+
+particles = np.random.randint(0,L,size = (int(0.1*L*L),2))
+steps = 5000
+stick = []
+
+def nbd(arr):
+    x = arr[0]
+    y = arr[1]
+    return space[max(x - 1, 0):min(x + 2, L), max(y - 1, 0):min(y + 2, L)].any()
+
+for _ in range(steps):
+    step = np.random.randint(-1,2,size=(np.shape(particles)))
+    for i in range(np.size(particles,0)):
+        if space[particles[i, 0], particles[i, 1]]:
+            step[i,:] = 0 
+        elif nbd(particles[i,:]):
+            step[i,:] = 0 
+            space[particles[i, 0], particles[i, 1]]  = True 
+    stick.append(space.sum()/np.size(space))
+
+
+    particles = (particles+step)%L
+
+plt.imshow(space, cmap="inferno", origin="lower")
+plt.axis("off")
+plt.title(f"Multi-particle DLA ({space.sum()} sites)")
+plt.show()
+
+plt.plot(np.arange(steps),stick)
+plt.xlabel("steps")
+plt.ylabel("occupied area fraction")
+plt.show()
+
+y, x = np.nonzero(space)
+r_sites = np.hypot(x - L // 2, y - L // 2)
+
+radii = np.arange(1, L // 2)
+mass = np.array([(r_sites <= r).sum() for r in radii])
+
+mask = (radii >= 10) & (radii <= 60)
+D_f, intercept = np.polyfit(np.log(radii[mask]), np.log(mass[mask]), 1)
+
+print(f"Estimated D_f = {D_f:.3f}")
+
+plt.loglog(radii, mass, label="Simulation")
+plt.loglog(radii[mask], np.exp(intercept) * radii[mask]**D_f, "--", label=f"Fit: $D_f = {D_f:.2f}$")
+plt.xlabel("Radius $r$")
+plt.ylabel("Mass $M(r)$")
+plt.legend()
+plt.show()
